@@ -1,0 +1,2 @@
+[language-server.clangd]
+args = ["--query-driver=/usr/bin/riscv64-linux-gnu-gcc"]

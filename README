@@ -46,3 +46,27 @@ You will need a RISC-V "newlib" tool chain from
 https://github.com/riscv/riscv-gnu-toolchain, and qemu compiled for
 riscv64-softmmu.  Once they are installed, and in your shell
 search path, you can run "make qemu".
+
+EDITOR LSP SUPPORT (clangd)
+
+To get clangd-based language server support (e.g. in Helix or
+Neovim), generate a compilation database with bear:
+
+    make clean
+    bear -- make
+    bear --append -- make fs.img
+
+This writes compile_commands.json to the project root (note that
+"make" alone builds only the kernel; the fs.img target adds the user
+programs and mkfs).  The file is generated and git-ignored; re-run
+the commands above when you add new source files.
+
+A project-local Helix configuration lives in .helix/languages.toml
+and passes --query-driver to clangd so it can use the RISC-V
+cross-compiler's internal headers.
+
+xv6 headers are not self-contained (they rely on include order in
+the .c files), so clangd would report "unknown type name" errors when
+a header is opened directly.  The .clangd file at the project root
+works around this by force-including each header's prerequisites
+when clangd parses it standalone.
